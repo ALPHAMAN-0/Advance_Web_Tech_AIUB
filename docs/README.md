@@ -1,34 +1,39 @@
-# Documentation
+# Advance_Web_Tech_AIUB: documentation
 
-Last reviewed: 2026-12-05
+The repository holds five small NestJS 12 APIs written in TypeScript. They are course lab
+exercises for a web technology course, not one deployed product. Each API uses PostgreSQL 17 through
+TypeORM, or stores nothing, and teaches one part of NestJS.
 
-This folder documents the Advance_Web_Tech_AIUB repository. The repository holds five
-standalone NestJS projects. They are course lab exercises, not one deployed product.
+## The five pillars
 
-## What is here
+| # | Pillar | What it answers | Start here |
+|---|--------|-----------------|------------|
+| 1 | Docs as Code | How these docs are written, reviewed and kept current | [01-docs-as-code](01-docs-as-code/README.md) |
+| 2 | arc42 | The whole architecture, in 12 standard sections | [02-arc42](02-arc42/README.md) |
+| 3 | C4 model | Architecture diagrams: context, containers, components, code | [03-c4-model](03-c4-model/README.md) |
+| 4 | ADR (MADR) | Why each significant technical decision was made | [04-adr](04-adr/README.md) |
+| 5 | RTM | Requirement, design, code, test, and the gaps | [05-rtm](05-rtm/README.md) |
 
-| Folder | Holds | Start here |
-|--------|-------|------------|
-| [architecture](architecture/README.md) | arc42 architecture documentation, one file per section (12 sections) | [architecture/README.md](architecture/README.md) |
-| [adr](adr/README.md) | Architecture Decision Records, Nygard style | [adr/README.md](adr/README.md) |
-| [requirements](requirements/traceability-matrix.md) | Requirements traceability matrix (RTM) | [requirements/traceability-matrix.md](requirements/traceability-matrix.md) |
+## Where to start
 
-The code lives in these project folders:
+| You are | Read |
+|---------|------|
+| New to the project | [arc42 §1 Introduction](02-arc42/01-introduction-and-goals.md), then [C4 Level 1](03-c4-model/01-system-context.md) and [Level 2](03-c4-model/02-container.md) |
+| About to change the code | [Docs as Code guide](01-docs-as-code/README.md) and [ADR index](04-adr/README.md) |
+| Reviewing or testing | [Traceability matrix](05-rtm/README.md) |
+| Running the projects | [arc42 §7 Deployment view](02-arc42/07-deployment-view.md) |
 
-- Mid_Term/Task_1 (Lab Task 01, course routes that return strings)
-- Mid_Term/Task_2 (Lab Task 02, validation, DTOs and file upload)
-- Mid_Term/Task_3 (Lab Task 03, dependency injection)
-- Mid_Term/Task_4 (Lab Task 04, TypeORM and PostgreSQL)
-- Mid_Term/Class_Task_Mid_Wed_04_Online/faculty_management_system (class task, faculties API)
+## Other documentation
 
-The lab sheets (PDF) are in `Mid_Term/Lab_Task_PDFS/Task 1.pdf` to `Mid_Term/Lab_Task_PDFS/Task 4.pdf`.
+These files are outside `docs/`, and were not written by this documentation run:
 
-## Docs as code
+- `README.md` at the repository root: one Mermaid diagram.
+- `Mid_Term/Task_1/README.md` to `Mid_Term/Task_4/README.md`: the setup and the curl examples of each lab.
+- `Mid_Term/Class_Task_Mid_Wed_04_Online/faculty_management_system/README.md`: the NestJS starter text, not a project description.
+- `Mid_Term/Lab_Task_PDFS/Task 1.pdf` to `Task 4.pdf`: the lab sheets, the source of most requirements.
 
-These rules apply to every change in this repository.
+## Status
 
-- Docs live in the repository next to the code. They are Markdown files with Mermaid diagrams.
-- A change to behaviour, structure or configuration updates the matching docs in the same pull request as the code.
-- A new architectural decision gets a new ADR. Never rewrite an accepted ADR. Supersede it with a new ADR and mark the old one as superseded.
-- Every new requirement gets a row in the RTM, with its design, implementation and verification links.
-- Keep docs short and true. Mark anything inferred from code as (inferred). Write "Not applicable: reason" for empty sections.
+| Generated | Commit | Scope |
+|-----------|--------|-------|
+| 2026-12-06 | `15d7575` | Whole repository. Migrated from the 2026-12-05 layout to the five pillars. |
