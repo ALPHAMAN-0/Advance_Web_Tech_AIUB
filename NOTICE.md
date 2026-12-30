@@ -8,4 +8,4 @@ My own work in this repository is under the MIT License. See [LICENSE](LICENSE).
 
 The license does not cover work that belongs to other people:
 
-- The lab task sheets in `Mid_Term/Lab_Task_PDFS/` belong to their authors and to AIUB.
+- The lab task sheets in `Mid_Term/Lab_Task_PDFS/` and `Final_Term/Lab_Task_PDFS/` belong to their authors and to AIUB.

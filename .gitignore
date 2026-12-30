@@ -1,1 +1,8 @@
 node_modules
+
+# Secrets and local settings must never be committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
