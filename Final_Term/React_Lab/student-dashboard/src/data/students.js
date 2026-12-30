@@ -1,0 +1,58 @@
+// Sample student data for the dashboard.
+// Each object has the same fields, so every StudentCard gets the same props.
+export const students = [
+  {
+    id: '1001',
+    name: 'Ayesha Rahman',
+    avatar: '👩‍💻',
+    gpa: 3.85,
+    major: 'Computer Science',
+    credits: 96,
+    courses: ['Web Technologies', 'Algorithms', 'Database Systems'],
+  },
+  {
+    id: '1002',
+    name: 'Tanvir Ahmed',
+    avatar: '👨‍🔧',
+    gpa: 3.42,
+    major: 'Electrical Engineering',
+    credits: 84,
+    courses: ['Circuit Analysis', 'Signals and Systems'],
+  },
+  {
+    id: '1003',
+    name: 'Nusrat Jahan',
+    avatar: '👩‍🎨',
+    gpa: 3.91,
+    major: 'Architecture',
+    credits: 110,
+    courses: ['Design Studio', 'Structures', 'History of Art'],
+  },
+  {
+    id: '1004',
+    name: 'Rakib Hasan',
+    avatar: '👨‍💼',
+    gpa: 3.1,
+    major: 'Business Administration',
+    credits: 72,
+    courses: ['Marketing', 'Accounting'],
+  },
+  {
+    id: '1005',
+    name: 'Farhana Akter',
+    avatar: '👩‍🔬',
+    gpa: 3.67,
+    major: 'Pharmacy',
+    credits: 90,
+    courses: ['Organic Chemistry', 'Pharmacology', 'Biostatistics'],
+  },
+  {
+    id: '1006',
+    name: 'Sabbir Hossain',
+    avatar: '👨‍💻',
+    gpa: 2.95,
+    major: 'Computer Science',
+    credits: 60,
+    courses: ['Data Structures', 'Web Technologies'],
+  },
+];
