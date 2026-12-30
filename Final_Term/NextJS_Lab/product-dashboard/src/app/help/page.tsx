@@ -15,6 +15,10 @@ const topics = [
     text: 'Click "View details" on a card. There you can update the price and stock, or open the edit form.',
   },
   {
+    title: 'Rendering',
+    text: 'Shows the same products rendered in three ways: in the browser (CSR), on the server for every request (SSR) and one time during the build (SSG).',
+  },
+  {
     title: 'About',
     text: 'Shows what this project is and who made it.',
   },

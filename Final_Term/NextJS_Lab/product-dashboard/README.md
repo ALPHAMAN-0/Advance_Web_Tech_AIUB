@@ -133,3 +133,60 @@ Checked at 375px, 768px and 1280px:
 
 ![Products page on a desktop, dark mode](screenshots/products-desktop-dark.png)
 
+## Lab 04: CSR, SSR and SSG
+
+The same product names, rendered in three ways. Open `/rendering` (the "Rendering" link in the Navbar).
+
+| Task | Where |
+| ---- | ----- |
+| 1. `RenderInfo`, a Server Component that shows a label and the current time | `src/custom_components/RenderInfo.tsx` |
+| 1. Main page with links to the three pages, and a "Rendering" link in the Navbar | `src/app/rendering/page.tsx`, `Navbar.tsx` |
+| 2. CSR: a Client Component that loads the products with Axios when the page opens, shows "Loading..." and then the names and the time the browser got the data | `src/app/rendering/csr/page.tsx` |
+| 3. SSR: an async Server Component that loads the products with Axios | `src/app/rendering/ssr/page.tsx` |
+| 4. SSG: the same as SSR, but built one time and cached | `src/app/rendering/ssg/page.tsx` |
+
+The SSR page and the SSG page have the same code. One line is different:
+
+```ts
+export const dynamic = 'force-dynamic'; // SSR: render again for every request
+export const dynamic = 'force-static';  // SSG: render one time during the build, then use the saved HTML
+```
+
+The SSR page needs its line. Next.js only notices `fetch` calls, not Axios calls, so without `force-dynamic` it would build the SSR page one time too.
+
+### How to test
+
+Development mode renders every page on each request, so all three pages look like SSR. Use a production build. Start the backend **first**, because the SSG page calls the API during the build:
+
+```bash
+npm run build
+npm start
+```
+
+The route table at the end of the build:
+
+```text
+├ ○ /rendering
+├ ○ /rendering/csr
+├ ○ /rendering/ssg
+└ ƒ /rendering/ssr
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+```
+
+The CSR page is static too: its HTML is built one time, but that HTML only holds "Loading...". The data comes later, in the browser.
+
+### What I saw
+
+| | CSR | SSR | SSG |
+| - | - | - | - |
+| Symbol in the route table | `○` | `ƒ` | `○` |
+| Who calls `GET /products` | The browser | The Next.js server, for every request | The Next.js server, one time during the build |
+| Product names in View Source | No, only "Loading..." | Yes | Yes |
+| Request to `/products` in the DevTools Network tab | Yes | No | No |
+| Time after a refresh | Changes (time the browser got the data) | Changes (time of the request) | Stays the same (time of the build) |
+| A product added after the build | Appears | Appears | Does not appear until the next build |
+
+On a CSR page a search engine, or a user with slow internet, first sees "Loading..." and no products. The products only appear after the JavaScript has loaded and the API has answered. On the SSR and SSG pages the products are already in the HTML.
+
