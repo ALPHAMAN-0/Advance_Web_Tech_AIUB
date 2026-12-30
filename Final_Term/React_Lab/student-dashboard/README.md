@@ -34,3 +34,13 @@ React 18 is used on purpose. React 19 ignores `propTypes`, so the validation the
 | 5. Everything composed in `App`, PropTypes on all components | `src/App.jsx`, the `propTypes` block at the bottom of each component |
 
 The student data is in `src/data/students.js`.
+
+## Lab 02: State, Effects and Interactivity
+
+| Task | Where |
+| ---- | ----- |
+| 1. Students kept in `useState`, loaded by `useEffect` + `setTimeout` after 1.5 s, with a loading spinner | `src/App.jsx` (the first `useEffect`), `.spinner` in `src/index.css` |
+| 2. Live search by name or major with a reusable `SearchBar` | `src/components/SearchBar.jsx`, filtering in `App.jsx` |
+| 3. Favorite button in each card, count shown in the header | `StudentCard.jsx` keeps the icon state, `App.jsx` keeps the list of favorite ids and passes the count to `DashboardHeader` |
+| 4. Browser tab title shows how many students are on screen | `src/App.jsx` (the second `useEffect`) |
+| 5. `SortControls` with Default, Name (A–Z) and GPA (high to low) | `src/components/SortControls.jsx`, sorting in `App.jsx` |

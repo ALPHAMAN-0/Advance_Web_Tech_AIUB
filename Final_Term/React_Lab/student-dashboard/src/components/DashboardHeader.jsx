@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 
-// The top of the page: title, tagline and the navigation bar.
-function DashboardHeader({ title, tagline, links }) {
+// The top of the page: title, tagline, favorites count and the navigation bar.
+function DashboardHeader({ title, tagline, links, favoriteCount }) {
   return (
     <header className="dashboard-header">
       <div className="header-inner">
@@ -10,13 +10,16 @@ function DashboardHeader({ title, tagline, links }) {
           <p className="tagline">{tagline}</p>
         </div>
 
-        <nav className="nav">
-          {links.map((link) => (
-            <a key={link.href} href={link.href}>
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        <div className="header-right">
+          <span className="favorite-count">♥ Favorites: {favoriteCount}</span>
+          <nav className="nav">
+            {links.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
       </div>
     </header>
   );
@@ -31,6 +34,7 @@ DashboardHeader.propTypes = {
       href: PropTypes.string.isRequired,
     }),
   ).isRequired,
+  favoriteCount: PropTypes.number.isRequired,
 };
 
 export default DashboardHeader;
