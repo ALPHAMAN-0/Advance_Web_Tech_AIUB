@@ -10,3 +10,8 @@ flowchart LR
     Task1 --> Service[Service layer]
     Task1 --> Module[Module wiring]
 ```
+
+## Folders
+
+- [`Mid_Term/`](Mid_Term): the NestJS lab tasks (Task 1 to Task 4).
+- [`Final_Term/`](Final_Term): the React labs (Student Dashboard) and the Next.js labs (Product Inventory Dashboard with its API).
