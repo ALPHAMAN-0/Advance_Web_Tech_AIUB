@@ -1,7 +1,13 @@
+import { useContext } from 'react';
 import PropTypes from 'prop-types';
+import { StudentContext } from '../context/StudentContext.js';
+import { ThemeContext } from '../context/ThemeContext.js';
 
-// The top of the page: title, tagline, favorites count and the navigation bar.
-function DashboardHeader({ title, tagline, links, favoriteCount }) {
+// The top of the page: title, tagline, favorites count, theme button and navigation.
+function DashboardHeader({ title, tagline, links }) {
+  const { theme, toggleTheme } = useContext(ThemeContext);
+  const { favoriteIds } = useContext(StudentContext);
+
   return (
     <header className="dashboard-header">
       <div className="header-inner">
@@ -11,7 +17,7 @@ function DashboardHeader({ title, tagline, links, favoriteCount }) {
         </div>
 
         <div className="header-right">
-          <span className="favorite-count">♥ Favorites: {favoriteCount}</span>
+          <span className="favorite-count">♥ Favorites: {favoriteIds.length}</span>
           <nav className="nav">
             {links.map((link) => (
               <a key={link.href} href={link.href}>
@@ -19,6 +25,9 @@ function DashboardHeader({ title, tagline, links, favoriteCount }) {
               </a>
             ))}
           </nav>
+          <button type="button" className="theme-button" onClick={toggleTheme}>
+            {theme === 'light' ? '🌙 Dark mode' : '☀️ Light mode'}
+          </button>
         </div>
       </div>
     </header>
@@ -34,7 +43,6 @@ DashboardHeader.propTypes = {
       href: PropTypes.string.isRequired,
     }),
   ).isRequired,
-  favoriteCount: PropTypes.number.isRequired,
 };
 
 export default DashboardHeader;

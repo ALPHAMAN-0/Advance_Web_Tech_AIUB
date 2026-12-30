@@ -1,8 +1,12 @@
+import { useContext } from 'react';
 import PropTypes from 'prop-types';
+import { StudentContext } from '../context/StudentContext.js';
 
-// A text box for searching. It does not keep the text itself:
-// the parent owns the text (query) and gets every change through onQueryChange.
-function SearchBar({ query, onQueryChange, placeholder }) {
+// A text box for searching. The search text lives in StudentContext,
+// so this component reads and changes it there instead of getting props.
+function SearchBar({ placeholder }) {
+  const { query, setQuery } = useContext(StudentContext);
+
   return (
     <div className="search-bar">
       <label htmlFor="search">Search</label>
@@ -11,15 +15,13 @@ function SearchBar({ query, onQueryChange, placeholder }) {
         type="search"
         placeholder={placeholder}
         value={query}
-        onChange={(event) => onQueryChange(event.target.value)}
+        onChange={(event) => setQuery(event.target.value)}
       />
     </div>
   );
 }
 
 SearchBar.propTypes = {
-  query: PropTypes.string.isRequired,
-  onQueryChange: PropTypes.func.isRequired,
   placeholder: PropTypes.string,
 };
 

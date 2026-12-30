@@ -1,4 +1,5 @@
-import PropTypes from 'prop-types';
+import { useContext } from 'react';
+import { StudentContext } from '../context/StudentContext.js';
 
 // The three ways to order the student list.
 const SORT_OPTIONS = [
@@ -7,8 +8,10 @@ const SORT_OPTIONS = [
   { value: 'gpa', label: 'GPA (high to low)' },
 ];
 
-// A row of buttons. The parent owns the chosen value (sortBy).
-function SortControls({ sortBy, onSortChange }) {
+// A row of buttons. The chosen value (sortBy) lives in StudentContext.
+function SortControls() {
+  const { sortBy, setSortBy } = useContext(StudentContext);
+
   return (
     <div className="sort-controls">
       <span className="sort-label">Sort by</span>
@@ -18,7 +21,7 @@ function SortControls({ sortBy, onSortChange }) {
           type="button"
           className={sortBy === option.value ? 'sort-button active' : 'sort-button'}
           aria-pressed={sortBy === option.value}
-          onClick={() => onSortChange(option.value)}
+          onClick={() => setSortBy(option.value)}
         >
           {option.label}
         </button>
@@ -26,10 +29,5 @@ function SortControls({ sortBy, onSortChange }) {
     </div>
   );
 }
-
-SortControls.propTypes = {
-  sortBy: PropTypes.oneOf(['default', 'name', 'gpa']).isRequired,
-  onSortChange: PropTypes.func.isRequired,
-};
 
 export default SortControls;

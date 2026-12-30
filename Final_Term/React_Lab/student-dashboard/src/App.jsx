@@ -1,33 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect } from 'react';
+import AddStudentForm from './components/AddStudentForm.jsx';
 import DashboardHeader from './components/DashboardHeader.jsx';
 import SearchBar from './components/SearchBar.jsx';
 import SortControls from './components/SortControls.jsx';
 import StatBadge from './components/StatBadge.jsx';
 import StudentCard from './components/StudentCard.jsx';
-import { students as studentData } from './data/students.js';
+import { StudentContext } from './context/StudentContext.js';
 
 const navLinks = [
   { label: 'Overview', href: '#overview' },
   { label: 'Students', href: '#students' },
+  { label: 'Add Student', href: '#add-student' },
 ];
 
 function App() {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState('');
-  const [sortBy, setSortBy] = useState('default');
-  const [favoriteIds, setFavoriteIds] = useState([]);
-
-  // Pretend to fetch the students from an API: the data arrives after 1.5 seconds.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setStudents(studentData);
-      setLoading(false);
-    }, 1500);
-
-    // Cleanup: stop the timer if the component goes away before it fires.
-    return () => clearTimeout(timer);
-  }, []);
+  // All student state now lives in StudentContext. App only reads it.
+  const { students, loading, query, sortBy } = useContext(StudentContext);
 
   // Search: keep the students whose name or major contains the search text.
   const searchText = query.trim().toLowerCase();
@@ -56,19 +44,16 @@ function App() {
     }
   }, [visibleCount, loading]);
 
-  // Add the id if it is not a favorite yet, remove it if it is.
-  function handleFavoriteToggle(id) {
-    if (favoriteIds.includes(id)) {
-      setFavoriteIds(favoriteIds.filter((favoriteId) => favoriteId !== id));
-    } else {
-      setFavoriteIds([...favoriteIds, id]);
-    }
-  }
-
   // Numbers for the overview row, calculated from the student list.
   const totalCredits = students.reduce((sum, student) => sum + student.credits, 0);
   const totalGpa = students.reduce((sum, student) => sum + student.gpa, 0);
   const averageGpa = students.length > 0 ? totalGpa / students.length : 0;
+
+  // Two different empty messages: nothing matches the search, or the list itself is empty.
+  const emptyMessage =
+    students.length === 0
+      ? 'No students yet. Add one with the form below.'
+      : 'No students match your search.';
 
   return (
     <>
@@ -76,7 +61,6 @@ function App() {
         title="Student Dashboard"
         tagline="All students, their majors and their results in one place."
         links={navLinks}
-        favoriteCount={favoriteIds.length}
       />
 
       <main className="container">
@@ -90,12 +74,8 @@ function App() {
           <h2 className="section-title">Students</h2>
 
           <div className="toolbar">
-            <SearchBar
-              query={query}
-              onQueryChange={setQuery}
-              placeholder="Search by name or major..."
-            />
-            <SortControls sortBy={sortBy} onSortChange={setSortBy} />
+            <SearchBar placeholder="Search by name or major..." />
+            <SortControls />
           </div>
 
           {loading && (
@@ -106,7 +86,7 @@ function App() {
           )}
 
           {!loading && visibleStudents.length === 0 && (
-            <p className="empty-message">No students match your search.</p>
+            <p className="empty-message">{emptyMessage}</p>
           )}
 
           <div className="student-grid">
@@ -120,11 +100,14 @@ function App() {
                 major={student.major}
                 credits={student.credits}
                 courses={student.courses}
-                isFavorite={favoriteIds.includes(student.id)}
-                onFavoriteToggle={handleFavoriteToggle}
               />
             ))}
           </div>
+        </section>
+
+        <section id="add-student">
+          <h2 className="section-title">Add Student</h2>
+          <AddStudentForm />
         </section>
       </main>
     </>

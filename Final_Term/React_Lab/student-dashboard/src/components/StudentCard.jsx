@@ -1,33 +1,17 @@
-import { useState } from 'react';
+import { useContext } from 'react';
 import PropTypes from 'prop-types';
+import { StudentContext } from '../context/StudentContext.js';
 import CourseTag from './CourseTag.jsx';
 import StatBadge from './StatBadge.jsx';
 
 // Colors for the course tags. Each course takes the next color in the list.
 const TAG_COLORS = ['#4f46e5', '#0d9488', '#c2410c', '#be185d', '#0369a1'];
 
-// One card for one student.
-function StudentCard({
-  name,
-  id,
-  avatar,
-  gpa,
-  major,
-  credits,
-  courses,
-  isFavorite,
-  onFavoriteToggle,
-}) {
-  // The card keeps its own favorite state for the icon and the color.
-  // It starts from the value App already knows, so a card that was hidden
-  // by the search comes back with the right state.
-  const [favorite, setFavorite] = useState(isFavorite);
-
-  function handleFavoriteClick() {
-    setFavorite(!favorite);
-    // Tell App too, so it can count the favorites for the header.
-    onFavoriteToggle(id);
-  }
+// One card for one student. The student's details come in as props.
+// Favorites and removing come from StudentContext.
+function StudentCard({ name, id, avatar, gpa, major, credits, courses }) {
+  const { favoriteIds, toggleFavorite, removeStudent } = useContext(StudentContext);
+  const isFavorite = favoriteIds.includes(id);
 
   return (
     <article className="student-card">
@@ -40,12 +24,12 @@ function StudentCard({
         </div>
         <button
           type="button"
-          className={favorite ? 'favorite-button active' : 'favorite-button'}
-          aria-pressed={favorite}
-          aria-label={favorite ? `Remove ${name} from favorites` : `Add ${name} to favorites`}
-          onClick={handleFavoriteClick}
+          className={isFavorite ? 'favorite-button active' : 'favorite-button'}
+          aria-pressed={isFavorite}
+          aria-label={isFavorite ? `Remove ${name} from favorites` : `Add ${name} to favorites`}
+          onClick={() => toggleFavorite(id)}
         >
-          {favorite ? '♥' : '♡'}
+          {isFavorite ? '♥' : '♡'}
         </button>
       </div>
 
@@ -63,6 +47,10 @@ function StudentCard({
           />
         ))}
       </div>
+
+      <button type="button" className="remove-button" onClick={() => removeStudent(id)}>
+        Remove Student
+      </button>
     </article>
   );
 }
@@ -75,8 +63,6 @@ StudentCard.propTypes = {
   major: PropTypes.string.isRequired,
   credits: PropTypes.number.isRequired,
   courses: PropTypes.arrayOf(PropTypes.string).isRequired,
-  isFavorite: PropTypes.bool.isRequired,
-  onFavoriteToggle: PropTypes.func.isRequired,
 };
 
 export default StudentCard;
