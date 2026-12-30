@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ErrorAlert from '@/custom_components/ErrorAlert';
 import ProductForm from '@/custom_components/ProductForm';
+import SkeletonCards from '@/custom_components/SkeletonCards';
+import TextLink from '@/custom_components/TextLink';
 import { api, getErrorMessages } from '@/lib/api';
 import type { Product, ProductPayload, ProductResponse } from '@/types/product';
 
@@ -47,24 +48,22 @@ export default function EditProductPage() {
   }
 
   if (loading) {
-    return <p className="muted">Loading...</p>;
+    return <SkeletonCards count={1} />;
   }
 
   if (!product) {
     return (
-      <>
-        <h1 className="page-title">Product not found</h1>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold sm:text-3xl">Product not found</h1>
         <ErrorAlert messages={loadErrors} />
-        <Link href="/products" className="text-link">
-          Back to products
-        </Link>
-      </>
+        <TextLink href="/products">Back to products</TextLink>
+      </div>
     );
   }
 
   return (
-    <>
-      <h1 className="page-title">Edit Product</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold sm:text-3xl">Edit Product</h1>
       <ProductForm
         // The form works with text, so the numbers become text here.
         initialValues={{
@@ -79,11 +78,7 @@ export default function EditProductPage() {
         errors={formErrors}
         submitLabel="Save Changes"
       />
-      <p className="toolbar">
-        <Link href={`/products/${id}`} className="text-link">
-          Back to details
-        </Link>
-      </p>
-    </>
+      <TextLink href={`/products/${id}`}>Back to details</TextLink>
+    </div>
   );
 }

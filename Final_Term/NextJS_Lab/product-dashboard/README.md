@@ -50,6 +50,8 @@ The project was created with `create-next-app` 16.5, which is newer than the lab
 | 5. Home (three numbers calculated from the array), Products (grid of cards), About | `src/app/page.tsx`, `src/app/products/page.tsx`, `src/app/about/page.tsx` |
 | 6. Product details: `params` is awaited, the id is a string, unknown ids show the not-found page | `src/app/products/[id]/page.tsx`, `src/app/not-found.tsx` |
 
+The CSS Module and the CSS variables of this lab were replaced by Tailwind classes in Lab 03. They are still in the Lab 01 commit.
+
 In Lab 01 the products came from a mock data file (`src/data/products.ts`) and an unknown id such as `/products/999` showed the not-found page. Lab 02 replaced both with the real API.
 
 The Navbar also links to Help, so there is a small `src/app/help/page.tsx` too.
@@ -91,3 +93,43 @@ Try these:
 - `/products/999` shows "Product with id 999 not found".
 - On a details page, set the price to `-5` and press Update: "price must be a positive number".
 - Stop the backend and reload `/products`: "Cannot reach the backend at http://localhost:4000. Is it running?"
+
+## Lab 03: Tailwind CSS
+
+Only the styling changed. Every page and every API call works as in Lab 02.
+
+| Task | Where |
+| ---- | ----- |
+| 1. Tailwind check: `globals.css` starts with the Tailwind import (this Next.js version has no `postcss.config.mjs`, see the notes above); the Home heading is large, bold and blue | `src/app/globals.css`, `src/app/page.tsx` |
+| 2. Two brand colors, `brand` and `brand-dark` | `@theme` in `src/app/globals.css`; used in `Button`, `Navbar`, `TextLink`, `FormField`, `ProductCard` |
+| 3. Navbar, ProductCard, ProductForm and PriceStockForm use Tailwind classes; the four CSS Modules are deleted | `src/custom_components/` |
+| 3. Reusable `Button` with `primary`, `secondary` and `danger`, used for every button | `src/custom_components/Button.tsx` |
+| 3. Active (green) and Inactive (gray) pills, a red "Low stock" pill when stock is below 10, inactive cards with lower opacity | `src/custom_components/Pill.tsx`, `ProductCard.tsx` |
+| 4. Mobile first, then `sm:`, `md:` and `lg:`; product grid with 1, 2 and 3 columns | `src/app/products/page.tsx`, `SkeletonCards.tsx` |
+| 4. Menu button on small screens that opens and closes the links, and closes after a click on a link | `src/custom_components/Navbar.tsx` |
+| 4. Centered content with a maximum width and side padding | `<main>` in `src/app/layout.tsx` |
+| 5. Labels, focus rings and a red border for invalid fields | `src/custom_components/FormField.tsx` |
+| 5. Backend errors in a red alert box; disabled buttons look disabled | `ErrorAlert.tsx`, `Button.tsx` |
+| 5. Six gray skeleton cards that pulse instead of "Loading..." | `src/custom_components/SkeletonCards.tsx` |
+| 6. Dark mode with a `dark` class on `<html>`, a `ThemeToggle` in the Navbar, the choice saved in the browser | `globals.css`, `ThemeToggle.tsx`, `layout.tsx` |
+| 7. Old CSS deleted, lint and build clean, screenshots | [`screenshots/`](screenshots) |
+
+How it works:
+
+- **Brand colors.** `@theme { --color-brand: ...; }` in `globals.css` makes Tailwind classes with that name: `bg-brand`, `text-brand`, `ring-brand`, `hover:bg-brand-dark`.
+- **Breakpoints.** A class without a prefix is for the phone. `sm:` starts at 640px, `md:` at 768px and `lg:` at 1024px. The product grid is `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`.
+- **Invalid fields.** The backend starts a validation message with the field name ("price must be a positive number"). `hasFieldError` in `src/lib/api.ts` uses that to give the right input a red border.
+- **Dark mode.** `@custom-variant dark` in `globals.css` makes every `dark:` class work when `<html>` has the class `dark`. `ThemeToggle` switches that class and saves `theme` in `localStorage`. A small script in `layout.tsx` runs before the page is painted and puts the class back for a saved dark theme, so there is no white flash. That script changes `<html>` before React starts, so `<html>` has `suppressHydrationWarning`.
+- **`Button` passes its props on.** Besides `variant` it accepts every normal button prop (`onClick`, `disabled`, `type`, `aria-label`).
+
+Checked at 375px, 768px and 1280px:
+
+| | Phone (375px) | Tablet (768px) | Desktop (1280px) |
+| - | - | - | - |
+| Light | [products](screenshots/products-mobile-light.png), [form errors](screenshots/form-errors-mobile-light.png) | [products](screenshots/products-tablet-light.png) | [products](screenshots/products-desktop-light.png) |
+| Dark | [products](screenshots/products-mobile-dark.png), [open menu](screenshots/menu-open-mobile-dark.png) | | [products](screenshots/products-desktop-dark.png), [details](screenshots/details-desktop-dark.png) |
+
+![Products page on a desktop, light mode](screenshots/products-desktop-light.png)
+
+![Products page on a desktop, dark mode](screenshots/products-desktop-dark.png)
+

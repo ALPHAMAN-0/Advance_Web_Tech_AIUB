@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Card from '@/custom_components/Card';
 import ErrorAlert from '@/custom_components/ErrorAlert';
+import SkeletonCards from '@/custom_components/SkeletonCards';
 import { api, getErrorMessages } from '@/lib/api';
 import type { Product, ProductListResponse } from '@/types/product';
 
@@ -27,36 +29,38 @@ export default function HomePage() {
   }, []);
 
   // The three numbers are calculated from the products the API sent.
-  const totalProducts = products.length;
-  const activeProducts = products.filter((product) => product.isActive).length;
-  const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+  const stats = [
+    { label: 'Total products', value: products.length },
+    { label: 'Active products', value: products.filter((product) => product.isActive).length },
+    { label: 'Total stock', value: products.reduce((sum, product) => sum + product.stock, 0) },
+  ];
 
   return (
-    <>
-      <h1 className="page-title">Product Inventory Dashboard</h1>
-      <p className="muted">See every product, its price and its stock in one place.</p>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-blue-600 sm:text-4xl dark:text-blue-400">
+          Product Inventory Dashboard
+        </h1>
+        <p className="mt-2 text-slate-600 dark:text-slate-400">
+          See every product, its price and its stock in one place.
+        </p>
+      </div>
 
       <ErrorAlert messages={errors} />
 
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <SkeletonCards count={3} />}
 
       {/* The numbers are only shown when the products were loaded. */}
       {!loading && errors.length === 0 && (
-        <div className="stats">
-          <div className="stat">
-            <p className="stat-number">{totalProducts}</p>
-            <p className="muted">Total products</p>
-          </div>
-          <div className="stat">
-            <p className="stat-number">{activeProducts}</p>
-            <p className="muted">Active products</p>
-          </div>
-          <div className="stat">
-            <p className="stat-number">{totalStock}</p>
-            <p className="muted">Total stock</p>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stats.map((stat) => (
+            <Card key={stat.label}>
+              <p className="text-3xl font-bold">{stat.value}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">{stat.label}</p>
+            </Card>
+          ))}
         </div>
       )}
-    </>
+    </div>
   );
 }

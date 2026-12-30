@@ -1,10 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Button from '@/custom_components/Button';
+import Card from '@/custom_components/Card';
 import ErrorAlert from '@/custom_components/ErrorAlert';
+import Pill from '@/custom_components/Pill';
 import PriceStockForm from '@/custom_components/PriceStockForm';
+import SkeletonCards from '@/custom_components/SkeletonCards';
+import TextLink from '@/custom_components/TextLink';
 import { api, getErrorMessages } from '@/lib/api';
 import type { Product, ProductResponse } from '@/types/product';
 
@@ -69,55 +73,71 @@ export default function ProductDetailsPage() {
   }
 
   if (loading) {
-    return <p className="muted">Loading...</p>;
+    return <SkeletonCards count={1} />;
   }
 
   // The product could not be loaded, for example /products/999.
   if (!product) {
     return (
-      <>
-        <h1 className="page-title">Product not found</h1>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold sm:text-3xl">Product not found</h1>
         <ErrorAlert messages={errors} />
-        <Link href="/products" className="text-link">
-          Back to products
-        </Link>
-      </>
+        <TextLink href="/products">Back to products</TextLink>
+      </div>
     );
   }
 
+  // Every row of the details box: a label and its value.
+  const rows = [
+    { label: 'ID', value: product.id },
+    { label: 'Name', value: product.name },
+    { label: 'Description', value: product.description || 'No description' },
+    { label: 'Price', value: `$${Number(product.price).toFixed(2)}` },
+    {
+      label: 'Stock',
+      value: (
+        <span className="flex flex-wrap items-center gap-2">
+          {product.stock}
+          {product.stock < 10 && <Pill color="red">Low stock</Pill>}
+        </span>
+      ),
+    },
+    { label: 'Category', value: product.category },
+    {
+      label: 'Status',
+      value: (
+        <Pill color={product.isActive ? 'green' : 'gray'}>
+          {product.isActive ? 'Active' : 'Inactive'}
+        </Pill>
+      ),
+    },
+    { label: 'Created at', value: formatDate(product.createdAt) },
+    { label: 'Updated at', value: formatDate(product.updatedAt) },
+  ];
+
   return (
-    <>
-      <h1 className="page-title">{product.name}</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold sm:text-3xl">{product.name}</h1>
       <ErrorAlert messages={errors} />
 
-      <dl className="details">
-        <dt>ID</dt>
-        <dd>{product.id}</dd>
-        <dt>Name</dt>
-        <dd>{product.name}</dd>
-        <dt>Description</dt>
-        <dd>{product.description || 'No description'}</dd>
-        <dt>Price</dt>
-        <dd>${Number(product.price).toFixed(2)}</dd>
-        <dt>Stock</dt>
-        <dd>{product.stock}</dd>
-        <dt>Category</dt>
-        <dd>{product.category}</dd>
-        <dt>Status</dt>
-        <dd>{product.isActive ? 'Active' : 'Inactive'}</dd>
-        <dt>Created at</dt>
-        <dd>{formatDate(product.createdAt)}</dd>
-        <dt>Updated at</dt>
-        <dd>{formatDate(product.updatedAt)}</dd>
-      </dl>
+      <Card>
+        {/* Phone: the value is under its label. From sm up: two columns. */}
+        <dl className="grid grid-cols-1 items-baseline gap-x-6 sm:grid-cols-[10rem_1fr] sm:gap-y-3">
+          {rows.map((row) => (
+            // "contents" makes this div invisible to the grid, so dt and dd are the grid cells.
+            <div key={row.label} className="contents">
+              <dt className="text-sm font-medium text-slate-600 dark:text-slate-400">{row.label}</dt>
+              <dd className="mb-3 sm:mb-0">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
 
-      <div className="actions">
-        <button type="button" className="button button-secondary" onClick={handleToggle}>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button variant="secondary" onClick={handleToggle}>
           Toggle Active
-        </button>
-        <Link href={`/products/${product.id}/edit`} className="text-link">
-          Edit
-        </Link>
+        </Button>
+        <TextLink href={`/products/${product.id}/edit`}>Edit</TextLink>
       </div>
 
       <PriceStockForm
@@ -127,9 +147,7 @@ export default function ProductDetailsPage() {
         errors={formErrors}
       />
 
-      <Link href="/products" className="text-link">
-        Back to products
-      </Link>
-    </>
+      <TextLink href="/products">Back to products</TextLink>
+    </div>
   );
 }

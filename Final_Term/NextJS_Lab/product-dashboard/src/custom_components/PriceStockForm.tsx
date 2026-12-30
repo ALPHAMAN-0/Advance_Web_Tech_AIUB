@@ -1,8 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import Button from '@/custom_components/Button';
+import Card from '@/custom_components/Card';
 import ErrorAlert from '@/custom_components/ErrorAlert';
-import styles from './PriceStockForm.module.css';
+import FormField from '@/custom_components/FormField';
+import { hasFieldError } from '@/lib/api';
 
 type PriceStockFormProps = {
   initialPrice: number;
@@ -28,38 +31,36 @@ export default function PriceStockForm({ initialPrice, initialStock, onSubmit, e
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <h2 className={styles.title}>Update price and stock</h2>
-      <ErrorAlert messages={errors} />
+    <Card>
+      {/* noValidate switches the browser's own checks off, so the backend's messages are shown. */}
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        <h2 className="text-lg font-semibold">Update price and stock</h2>
+        <ErrorAlert messages={errors} />
 
-      <div className={styles.row}>
-        <div className={styles.field}>
-          <label htmlFor="quick-price">Price</label>
-          <input
-            id="quick-price"
+        {/* One column on a phone, one row from sm up. */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <FormField
+            label="Price"
+            name="price"
             type="number"
             step="0.01"
-            className="input"
             value={price}
             onChange={(event) => setPrice(event.target.value)}
+            invalid={hasFieldError(errors, 'price')}
           />
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="quick-stock">Stock</label>
-          <input
-            id="quick-stock"
+          <FormField
+            label="Stock"
+            name="stock"
             type="number"
-            className="input"
             value={stock}
             onChange={(event) => setStock(event.target.value)}
+            invalid={hasFieldError(errors, 'stock')}
           />
+          <Button type="submit" disabled={submitting}>
+            {submitting ? 'Updating...' : 'Update'}
+          </Button>
         </div>
-
-        <button type="submit" className="button" disabled={submitting}>
-          {submitting ? 'Updating...' : 'Update'}
-        </button>
-      </div>
-    </form>
+      </form>
+    </Card>
   );
 }

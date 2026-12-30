@@ -1,9 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import Button from '@/custom_components/Button';
 import ErrorAlert from '@/custom_components/ErrorAlert';
+import FormField from '@/custom_components/FormField';
 import ProductCard from '@/custom_components/ProductCard';
+import SkeletonCards from '@/custom_components/SkeletonCards';
+import TextLink from '@/custom_components/TextLink';
 import { api, getErrorMessages } from '@/lib/api';
 import type { Product, ProductListResponse, ProductResponse } from '@/types/product';
 
@@ -78,66 +81,60 @@ export default function ProductsPage() {
   const categories = [...new Set(products.map((product) => product.category))];
 
   return (
-    <>
-      <h1 className="page-title">Products</h1>
-
-      <div className="toolbar">
-        <form className="actions" onSubmit={handleSearch}>
-          <label htmlFor="keyword">Search</label>
-          <input
-            id="keyword"
-            type="text"
-            className="input"
-            placeholder="Product name"
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-          />
-          <button type="submit" className="button">
-            Search
-          </button>
-        </form>
-
-        <Link href="/products/new" className="text-link">
-          Add Product
-        </Link>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold sm:text-3xl">Products</h1>
+        <TextLink href="/products/new">Add Product</TextLink>
       </div>
 
+      {/* One column on a phone, one row from sm up. */}
+      <form className="flex flex-col gap-2 sm:max-w-md sm:flex-row sm:items-end" onSubmit={handleSearch}>
+        <FormField
+          label="Search by name"
+          name="keyword"
+          placeholder="Product name"
+          value={keyword}
+          onChange={(event) => setKeyword(event.target.value)}
+        />
+        <Button type="submit">Search</Button>
+      </form>
+
       {categories.length > 0 && (
-        <p className="toolbar">
-          <span className="muted">Categories:</span>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <span className="text-slate-600 dark:text-slate-400">Categories:</span>
           {categories.map((category) => (
             // A category name can have a space, so it is encoded for the URL.
-            <Link
-              key={category}
-              href={`/products/category/${encodeURIComponent(category)}`}
-              className="text-link"
-            >
+            <TextLink key={category} href={`/products/category/${encodeURIComponent(category)}`}>
               {category}
-            </Link>
+            </TextLink>
           ))}
         </p>
       )}
 
       <ErrorAlert messages={errors} />
 
-      {loading && <p className="muted">Loading...</p>}
+      {/* Six gray cards are shown while the products are loading. */}
+      {loading && <SkeletonCards />}
 
       {!loading && errors.length === 0 && products.length === 0 && (
-        <p className="muted">
+        <p className="text-slate-600 dark:text-slate-400">
           {search === '' ? 'No products yet' : `No products match "${search}"`}
         </p>
       )}
 
-      <div className="product-grid">
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onToggle={handleToggle}
-            onDelete={handleDelete}
-          />
-        ))}
-      </div>
-    </>
+      {/* 1 column on a phone, 2 on a tablet, 3 on a desktop. */}
+      {products.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

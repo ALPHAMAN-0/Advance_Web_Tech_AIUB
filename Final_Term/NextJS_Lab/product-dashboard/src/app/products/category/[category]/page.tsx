@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ErrorAlert from '@/custom_components/ErrorAlert';
 import ProductCard from '@/custom_components/ProductCard';
+import SkeletonCards from '@/custom_components/SkeletonCards';
+import TextLink from '@/custom_components/TextLink';
 import { api, getErrorMessages } from '@/lib/api';
 import type { Product, ProductListResponse } from '@/types/product';
 
@@ -37,28 +38,26 @@ export default function CategoryPage() {
   }, [category]);
 
   return (
-    <>
-      <h1 className="page-title">Category: {category}</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold sm:text-3xl">Category: {category}</h1>
 
       <ErrorAlert messages={errors} />
 
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <SkeletonCards />}
 
       {!loading && errors.length === 0 && products.length === 0 && (
-        <p className="muted">No products in this category</p>
+        <p className="text-slate-600 dark:text-slate-400">No products in this category</p>
       )}
 
-      <div className="product-grid">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      {products.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
 
-      <p className="toolbar">
-        <Link href="/products" className="text-link">
-          Back to products
-        </Link>
-      </p>
-    </>
+      <TextLink href="/products">Back to products</TextLink>
+    </div>
   );
 }

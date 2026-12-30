@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Button from '@/custom_components/Button';
+import Card from '@/custom_components/Card';
 import ErrorAlert from '@/custom_components/ErrorAlert';
+import FormField from '@/custom_components/FormField';
+import { hasFieldError } from '@/lib/api';
 import type { ProductFormValues, ProductPayload } from '@/types/product';
-import styles from './ProductForm.module.css';
 
 type ProductFormProps = {
   // The values the form starts with: empty for a new product, filled for an edit.
@@ -21,7 +24,7 @@ export default function ProductForm({ initialValues, onSubmit, errors, submitLab
   const [submitting, setSubmitting] = useState(false);
 
   // One handler for the text inputs: the input's name says which field to change.
-  function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     setValues({ ...values, [event.target.name]: event.target.value });
   }
 
@@ -51,77 +54,70 @@ export default function ProductForm({ initialValues, onSubmit, errors, submitLab
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <ErrorAlert messages={errors} />
+    <Card className="max-w-xl">
+      {/* noValidate switches the browser's own checks off, so the backend's messages are shown. */}
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        <ErrorAlert messages={errors} />
 
-      <div className={styles.field}>
-        <label htmlFor="name">Name</label>
-        <input id="name" name="name" type="text" className="input" value={values.name} onChange={handleChange} />
-      </div>
+        <FormField
+          label="Name"
+          name="name"
+          value={values.name}
+          onChange={handleChange}
+          invalid={hasFieldError(errors, 'name')}
+        />
 
-      <div className={styles.field}>
-        <label htmlFor="description">Description (optional)</label>
-        <textarea
-          id="description"
+        <FormField
+          label="Description (optional)"
           name="description"
-          rows={3}
-          className="input"
           value={values.description}
           onChange={handleChange}
+          invalid={hasFieldError(errors, 'description')}
         />
-      </div>
 
-      <div className={styles.row}>
-        <div className={styles.field}>
-          <label htmlFor="price">Price</label>
-          <input
-            id="price"
+        {/* One column on a phone, price and stock next to each other from sm up. */}
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <FormField
+            label="Price"
             name="price"
             type="number"
             step="0.01"
-            className="input"
             value={values.price}
             onChange={handleChange}
+            invalid={hasFieldError(errors, 'price')}
           />
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="stock">Stock (optional)</label>
-          <input
-            id="stock"
+          <FormField
+            label="Stock (optional)"
             name="stock"
             type="number"
-            className="input"
             value={values.stock}
             onChange={handleChange}
+            invalid={hasFieldError(errors, 'stock')}
           />
         </div>
-      </div>
 
-      <div className={styles.field}>
-        <label htmlFor="category">Category</label>
-        <input
-          id="category"
+        <FormField
+          label="Category"
           name="category"
-          type="text"
-          className="input"
           value={values.category}
           onChange={handleChange}
+          invalid={hasFieldError(errors, 'category')}
         />
-      </div>
 
-      <label className={styles.checkbox}>
-        <input
-          type="checkbox"
-          checked={values.isActive}
-          onChange={(event) => setValues({ ...values, isActive: event.target.checked })}
-        />
-        Active
-      </label>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            className="size-4 accent-brand"
+            checked={values.isActive}
+            onChange={(event) => setValues({ ...values, isActive: event.target.checked })}
+          />
+          Active
+        </label>
 
-      <button type="submit" className="button" disabled={submitting}>
-        {submitting ? 'Saving...' : submitLabel}
-      </button>
-    </form>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? 'Saving...' : submitLabel}
+        </Button>
+      </form>
+    </Card>
   );
 }

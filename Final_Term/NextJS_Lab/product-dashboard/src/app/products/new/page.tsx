@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import ProductForm from '@/custom_components/ProductForm';
+import TextLink from '@/custom_components/TextLink';
 import { api, getErrorMessages } from '@/lib/api';
 import type { ProductFormValues, ProductPayload } from '@/types/product';
 
@@ -34,19 +34,15 @@ export default function NewProductPage() {
   }
 
   return (
-    <>
-      <h1 className="page-title">Add Product</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold sm:text-3xl">Add Product</h1>
       <ProductForm
         initialValues={emptyProduct}
         onSubmit={handleCreate}
         errors={errors}
         submitLabel="Add Product"
       />
-      <p className="toolbar">
-        <Link href="/products" className="text-link">
-          Back to products
-        </Link>
-      </p>
-    </>
+      <TextLink href="/products">Back to products</TextLink>
+    </div>
   );
 }

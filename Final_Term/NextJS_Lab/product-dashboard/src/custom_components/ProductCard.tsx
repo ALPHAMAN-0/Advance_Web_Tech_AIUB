@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import Button from '@/custom_components/Button';
+import Pill from '@/custom_components/Pill';
+import TextLink from '@/custom_components/TextLink';
 import type { Product } from '@/types/product';
-import styles from './ProductCard.module.css';
 
 type ProductCardProps = {
   product: Product;
@@ -12,31 +13,43 @@ type ProductCardProps = {
 // One card for one product. It gets the whole product object as a single prop.
 export default function ProductCard({ product, onToggle, onDelete }: ProductCardProps) {
   return (
-    <article className={styles.card}>
-      <h2 className={styles.name}>{product.name}</h2>
-      <p className={styles.category}>{product.category}</p>
-      <p className={styles.description}>{product.description || 'No description'}</p>
+    <article
+      // An inactive product is shown with lower opacity.
+      className={`flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-700 dark:bg-slate-800 ${
+        product.isActive ? '' : 'opacity-60'
+      }`}
+    >
+      <div>
+        <h2 className="text-lg font-semibold">{product.name}</h2>
+        <p className="text-sm text-brand dark:text-blue-400">{product.category}</p>
+      </div>
 
-      <p>Price: ${Number(product.price).toFixed(2)}</p>
-      <p>Stock: {product.stock}</p>
-      <p className={product.isActive ? styles.active : styles.inactive}>
-        {product.isActive ? 'Active' : 'Inactive'}
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        {product.description || 'No description'}
       </p>
 
-      <Link href={`/products/${product.id}`} className={styles.link}>
-        View details
-      </Link>
+      <p className="text-xl font-bold">${Number(product.price).toFixed(2)}</p>
 
-      <div className="actions">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span>Stock: {product.stock}</span>
+        {product.stock < 10 && <Pill color="red">Low stock</Pill>}
+        <Pill color={product.isActive ? 'green' : 'gray'}>
+          {product.isActive ? 'Active' : 'Inactive'}
+        </Pill>
+      </div>
+
+      {/* mt-auto pushes this row to the bottom, so the buttons line up in every card. */}
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+        <TextLink href={`/products/${product.id}`}>View details</TextLink>
         {onToggle && (
-          <button type="button" className="button button-secondary" onClick={() => onToggle(product.id)}>
+          <Button variant="secondary" onClick={() => onToggle(product.id)}>
             Toggle Active
-          </button>
+          </Button>
         )}
         {onDelete && (
-          <button type="button" className="button button-danger" onClick={() => onDelete(product.id)}>
+          <Button variant="danger" onClick={() => onDelete(product.id)}>
             Delete
-          </button>
+          </Button>
         )}
       </div>
     </article>

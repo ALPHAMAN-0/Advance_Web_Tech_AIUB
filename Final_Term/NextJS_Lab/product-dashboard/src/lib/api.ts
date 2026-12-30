@@ -27,3 +27,9 @@ export function getErrorMessages(error: unknown): string[] {
 
   return ['Something went wrong. Please try again.'];
 }
+
+// Says if one of the backend messages is about this field. The backend starts a
+// validation message with the field name, for example "price must be a positive number".
+export function hasFieldError(errors: string[], field: string): boolean {
+  return errors.some((message) => message.startsWith(field));
+}
